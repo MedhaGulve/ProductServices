@@ -1,0 +1,73 @@
+﻿Lab 2: Service Discovery with Consul in .NET 10.0 
+------------------------------------------------
+Description 
+
+This lab introduces you to Service Discovery using Consul with a .NET 10.0 microservice. Service Discovery is crucial in microservice architecture, where services must find and talk to each other dynamically. You'll build a simple ProductService, register it with Consul, and simulate how another service can discover and call it. 
+
+Lab Objective  
+
+Upon completion of this lab, you will be able to: 
+• Set up and run Consul using Docker 
+• Build a .NET 10.0 microservice using Minimal APIs 
+• Register the service with Consul for discovery 
+• View the service in Consul’s web UI 
+• Simulate service discovery from another client app 
+
+Prerequisites 
+
+You should be familiar with: 
+• Docker Desktop installed and running 
+• Visual Studio 2026 with .NET 10.0 SDK 
+• Basic knowledge of REST APIs and HTTP 
+
+Architecture Diagram 
+------------------------------------
+
+Lab Steps
+-----------------------------------------
+ ● Step 1: Open Docker Desktop and ensure it says “Docker Engine is running.” 
+ ● Step 2: If not installed, download Docker from docker.com, install it, and restart your system.
+ ● Step 3: Open PowerShell and run: docker run -d --name=dev-consul -e CONSUL_BIND_INTERFACE=eth0 -p 8500:8500 consul 
+ ● Step 4: Visit http://localhost:8500 in your browser to confirm Consul is running. 
+ ● Step 5: Launch Visual Studio 2026 and click on "Create a new project" to begin. 
+ ● Step 6: Choose ASP.NET Core Web API from the project templates and click Next to proceed.
+ ● Step 7: Enter ProductService as the project name, choose a folder for the location, and click Next.
+ ● Step 8: Select .NET 10.0 (Long Term Support), uncheck “Use controllers (enable OpenAPI support)” to use Minimal APIs, and click Create. 
+ ● Step 9: You now have your basic microservice setup.
+ ● Step 10: Add a Product Model by right-clicking the project in Solution Explorer, adding a new folder (e.g., "Models"), and creating a Product class inside it to define the product data structure.
+ ● Step 11: Right-click the project, select Add → New Folder, and name it "Models". 
+ ● Step 12: Right-click the Models folder. 
+ ● Step 13: Select Add → Class.
+ ● Step 14: Name it Product.cs.
+ ● Step 15: Replace this code inside: 
+ ● Step 16: Open Program.cs and replace its code with the API endpoint to return a product list. 
+ ● Step 17: Right-click the project, select Manage NuGet Packages, and install the Consul package. 
+ ● Step 18: Go to the Browse tab 
+ ● Step 19: Search for Consul and install it. 
+ ● Step 20: To register the service with Consul, update Program.cs — below var app = builder.Build();, add the Consul registration code. 
+ ● Step 21: In Solution Explorer, expand the Properties folder, open launchSettings.json, and change the application URL port to 5002.
+ ● Step 22: Open launchSettings.json and update the applicationUrl to use port 5002 (e.g., "https://localhost:5002").
+ ● Step 23: Save the file. 
+ ● Step 24: Press F5 to run the service; your API will launch in a browser (optional). 
+ ● Step 25: Open http://localhost:8500 in your browser and click the Services tab to verify your service is registered in Consul. 
+ ● Step 26: You should see product-service listed — this confirms your service has successfully 
+ ● Step 27: Create a new Console App (.NET 10.0) in Visual Studio and install the Consul NuGet package. 
+ ● Step 28: Replace the contents of Program.cs with code to discover the product-service from Consul.
+
+
+ using Consul; 
+ var consulClient = new ConsulClient(); 
+ var services = await consulClient.Agent.Services();
+ var productService = services.Response.Values     .FirstOrDefault(s => s.Service == "product-service");  
+ if (productService is not null)
+ {     var url = $"http://{productService.Address}:{productService.Port}/products";     Console.WriteLine($"Discovered URL: {url}");     
+ 
+ using var http = new HttpClient();    
+ var response = await http.GetStringAsync(url);   
+ Console.WriteLine(response); 
+ }
+ else {    
+	Console.WriteLine("product-service not found in Consul"); 
+	  }
+
+ ● Step 29: Run the Console App — it will fetch the product-service location from Consul and call its /products endpoint. 
